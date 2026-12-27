@@ -109,7 +109,7 @@ header .header-actions{display:flex;gap:9px;flex-wrap:wrap;justify-content:flex-
 #file-image{max-width:100%;max-height:400px;object-fit:contain;border-radius:9px;border:1px solid #344143;margin-top:10px}
 #file-image[hidden],#text[hidden]{display:none}
 
-#studio-dialog{width:min(680px,94vw);max-height:90vh;overflow:auto}
+#studio-dialog{width:min(1060px,94vw);max-height:90vh;overflow:auto}
 #studio-dialog [hidden],#model-dialog [hidden]{display:none!important}
 #model-dialog,#history-dialog{width:min(740px,94vw);max-height:90vh;overflow:auto}
 #model-form h3{margin-top:24px}
@@ -139,17 +139,28 @@ header .header-actions{display:flex;gap:9px;flex-wrap:wrap;justify-content:flex-
 .studio-attachment-button{position:relative;margin:0;padding:7px 10px;cursor:pointer}
 .studio-attachment-button:focus-within{outline:2px solid var(--mint)}
 #studio-attachment-count{font-size:12px;color:var(--muted)}
-.studio-review,.studio-files{margin-top:12px;padding:10px 12px;border:1px solid #344143;border-radius:9px;background:#0b1314}
-.studio-review>summary,.studio-files>summary{cursor:pointer;color:#a9f4cc;font-weight:650}
-#studio-files,#studio-changes{max-height:260px;overflow:auto}
-.studio-file{font:12px ui-monospace,monospace;color:#adc6bd;padding:7px 0;border-bottom:1px solid #23312e;overflow-wrap:anywhere}
+.studio-layout{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:18px;margin-top:16px}
+.studio-chat-pane,.studio-artifacts-pane{min-width:0}
+.studio-artifacts-pane{display:flex;flex-direction:column;align-self:start;min-height:220px;max-height:min(68vh,670px);border:1px solid #344143;border-radius:12px;background:#0b1314;overflow:hidden}
+.studio-artifacts-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;padding:12px;border-bottom:1px solid #253632}
+.studio-artifacts-header h3{margin:0;color:#d6f5e7;font-size:14px}
+#studio-review-title,#studio-artifacts-empty{color:var(--muted);font-size:12px}
+#studio-artifacts-empty{padding:12px}
+#studio-files{flex:0 1 auto;max-height:135px;overflow:auto;padding:4px 7px;border-bottom:1px solid #253632}
+.studio-file{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;border:0;border-radius:6px;background:none;color:#adc6bd;padding:7px 6px;text-align:left;font:12px ui-monospace,monospace;overflow-wrap:anywhere}
+.studio-file:hover,.studio-file[aria-current="true"]{background:#19372e;color:#ecfff7}
+.artifact-status{flex-shrink:0;font:11px system-ui,sans-serif;color:#a9b5b8}
+.artifact-status.added{color:#79f7b7}.artifact-status.deleted{color:#ff9c98}.artifact-status.modified{color:#fad58c}
+#studio-artifact-preview{min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.studio-artifact-toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:10px 12px;border-bottom:1px solid #253632}
+#studio-artifact-path{font:12px ui-monospace,monospace;overflow-wrap:anywhere}
+#studio-artifact-versions{display:flex;gap:4px}
+#studio-artifact-versions button{padding:4px 7px;font-size:11px}
+#studio-artifact-versions [aria-pressed="true"]{border-color:#6eb69e;color:#d6f5e7}
+#studio-artifact-content{min-height:70px;max-height:320px;overflow:auto;margin:0;padding:12px;color:#d8e5e1;font:12px/1.55 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+#studio-review-actions{margin:0;padding:10px 12px;border-top:1px solid #253632}
 .visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
-.studio-change{padding:9px 0;border-bottom:1px solid #31423b}
-.studio-change summary{cursor:pointer;overflow-wrap:anywhere;font:12px ui-monospace,monospace;color:#d6f5e7}
-.studio-change.added summary{color:#79f7b7}.studio-change.deleted summary{color:#ff9c98}.studio-change.modified summary{color:#fad58c}
-.studio-diff{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-.studio-diff>div{min-width:0}.studio-diff pre{font-size:11px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:305px;overflow:auto;background:#101c1b;padding:8px;border-radius:6px}
-@media(max-width:520px){.studio-diff{grid-template-columns:1fr}.studio-chat-entry{max-width:96%}}
+@media(max-width:720px){.studio-layout{grid-template-columns:1fr}.studio-artifacts-pane{max-height:480px}.studio-chat-entry{max-width:96%}}
 
 /* Compact actions keep the skill name and description visible. */
 .skill-actions{display:flex;align-items:center;gap:6px;flex:0 0 auto;margin-left:auto}

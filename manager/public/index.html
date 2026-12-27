@@ -47,41 +47,55 @@
     <div><h2 id="studio-title">✳ AI Skill Studio</h2><p id="studio-subtitle">Create a skill through conversation.</p></div>
     <button type="button" id="studio-close" class="secondary">Done</button>
   </div>
-  <div class="studio-model">
-    <label>Model<select id="studio-model"></select></label>
-    <button type="button" id="studio-configure" class="secondary">Model settings</button>
-    <button type="button" id="studio-history" class="secondary" hidden>Version history</button>
-  </div>
-  <div id="studio-conversation" role="log" aria-label="Skill conversation" aria-live="polite"></div>
-  <form id="studio-chat-form">
-    <div id="studio-start">
-      <label for="studio-slug">Skill name</label>
-      <input id="studio-slug" placeholder="e.g. Research Brief Builder" aria-describedby="studio-slug-preview" autocomplete="off">
-      <p id="studio-slug-preview"></p>
+  <div class="studio-layout">
+    <section class="studio-chat-pane" aria-label="Chat">
+    <div class="studio-model">
+      <label>Model<select id="studio-model"></select></label>
+      <button type="button" id="studio-configure" class="secondary">Model settings</button>
+      <button type="button" id="studio-history" class="secondary" hidden>Version history</button>
     </div>
-    <div class="studio-composer">
-      <label class="visually-hidden" for="studio-prompt">Message</label>
-      <textarea id="studio-prompt" rows="3" required placeholder="Describe the skill you want to build…"></textarea>
-      <div class="studio-composer-actions">
-        <label class="secondary studio-attachment-button">Attach files<input id="studio-attachments" class="visually-hidden" type="file" multiple></label>
-        <span id="studio-attachment-count" role="status"></span>
-        <button id="studio-send" type="submit" class="primary">Send</button>
+    <div id="studio-conversation" role="log" aria-label="Skill conversation" aria-live="polite"></div>
+    <form id="studio-chat-form">
+      <div id="studio-start">
+        <label for="studio-slug">Skill name</label>
+        <input id="studio-slug" placeholder="e.g. Research Brief Builder" aria-describedby="studio-slug-preview" autocomplete="off">
+        <p id="studio-slug-preview"></p>
       </div>
-    </div>
-  </form>
-  <p id="studio-message" role="status"></p>
-  <details class="studio-review" id="studio-review-panel" hidden>
-    <summary id="studio-review-title">Review changes</summary>
-    <div id="studio-changes"></div>
-    <div class="studio-controls">
-      <button type="button" id="studio-apply" class="primary" disabled>Approve &amp; save</button>
-      <button type="button" id="studio-discard" class="secondary">Discard draft</button>
-    </div>
-  </details>
-  <details class="studio-files" id="studio-files-panel" hidden>
-    <summary>Skill files</summary>
-    <div id="studio-files"></div>
-  </details>
+      <div class="studio-composer">
+        <label class="visually-hidden" for="studio-prompt">Message</label>
+        <textarea id="studio-prompt" rows="3" required placeholder="Describe the skill you want to build…"></textarea>
+        <div class="studio-composer-actions">
+          <label class="secondary studio-attachment-button">Attach files<input id="studio-attachments" class="visually-hidden" type="file" multiple></label>
+          <span id="studio-attachment-count" role="status"></span>
+          <button id="studio-send" type="submit" class="primary">Send</button>
+        </div>
+      </div>
+    </form>
+    <p id="studio-message" role="status"></p>
+    </section>
+    <section class="studio-artifacts-pane" aria-labelledby="studio-artifacts-title">
+      <div class="studio-artifacts-header">
+        <h3 id="studio-artifacts-title">Artifacts</h3>
+        <span id="studio-review-title"></span>
+      </div>
+      <p id="studio-artifacts-empty">Generated files will appear here.</p>
+      <nav id="studio-files" aria-label="Artifact files" hidden></nav>
+      <section id="studio-artifact-preview" aria-label="Selected artifact" hidden>
+        <div class="studio-artifact-toolbar">
+          <strong id="studio-artifact-path"></strong>
+          <div id="studio-artifact-versions" aria-label="File version" hidden>
+            <button type="button" class="secondary" id="studio-before">Before</button>
+            <button type="button" class="secondary" id="studio-after">Proposed</button>
+          </div>
+        </div>
+        <pre id="studio-artifact-content" tabindex="0"></pre>
+      </section>
+      <div class="studio-controls" id="studio-review-actions" hidden>
+        <button type="button" id="studio-apply" class="primary" disabled>Approve &amp; save</button>
+        <button type="button" id="studio-discard" class="secondary">Discard draft</button>
+      </div>
+    </section>
+  </div>
 </dialog>
 <dialog id="history-dialog"><div class="dialog-head"><div><h2>Version history</h2><p>Review and restore approved revisions.</p></div><button id="history-close" class="secondary">Close</button></div><div id="history-list"></div><p id="history-message" role="status"></p></dialog>
 <script type="module" src="/studio.js"></script>

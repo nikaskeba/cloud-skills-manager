@@ -28,38 +28,78 @@ $('model-close').onclick=()=>$('model-dialog').close();
 $('model-reset').onclick=resetProfile;
 $('model-provider').onchange=()=>{$('model-url-label').hidden=$('model-provider').value!=='custom';};
 $('model-form').onsubmit=async event=>{event.preventDefault();const submit=event.submitter;submit.disabled=true;try{await request('profiles',{id:editing,name:$('model-name').value,provider:$('model-provider').value,model:$('model-id').value,baseUrl:$('model-url').value,key:$('model-key').value});resetProfile();await loadProfiles();$('model-message').textContent='Model saved.';}catch(e){$('model-message').textContent=e.message;}finally{submit.disabled=false;}};
-function files(list){
-  const tree=$('studio-files');tree.replaceChildren();const folders=new Map();
-  $('studio-files-panel').hidden=!list.length;
-  for(const file of list){
-    const parts=file.split('/');let parent=tree,prefix='';
-    for(const part of parts.slice(0,-1)){
-      prefix+=part+'/';
-      if(!folders.has(prefix)){const folder=document.createElement('details');folder.className='file-folder';folder.append(node('summary',part));parent.append(folder);folders.set(prefix,folder);}
-      parent=folders.get(prefix);
-    }
-    const label=node('div',parts.at(-1),'studio-file');label.title=file;parent.append(label);
+let artifactPaths=[], artifactChanges=new Map(), selectedArtifact='', previewRequest=0;
+
+async function previewArtifact(path,version){
+  const sequence=++previewRequest;
+  const output=$('studio-artifact-content');
+  $('studio-artifact-preview').hidden=!path;
+  if(!path)return;
+  const change=artifactChanges.get(path);
+  const compare=change?.kind==='modified'&&!change.binary;
+  const showBefore=compare&&version==='before';
+  $('studio-artifact-path').textContent=path;
+  $('studio-artifact-versions').hidden=!compare;
+  $('studio-before').setAttribute('aria-pressed',String(showBefore));
+  $('studio-after').setAttribute('aria-pressed',String(!showBefore));
+  if(change){
+    output.textContent=change.binary?'Binary file. Review its status in the file list.'
+      :(showBefore||change.kind==='deleted'?change.before:change.after);
+    return;
+  }
+  output.textContent='Loading file…';
+  try{
+    const response=await fetch('/api/skill?'+new URLSearchParams({slug,file:path}));
+    const file=await response.json();
+    if(!response.ok)throw new Error(file.error);
+    if(sequence===previewRequest)output.textContent=file.editable?file.text:file.reason||'This file has no text preview.';
+  }catch(error){
+    if(sequence===previewRequest)output.textContent=error.message;
   }
 }
-function chat(role,text){const entry=node('div','','studio-chat-entry '+role);entry.append(node('strong',role==='user'?'You':'Assistant'),node('p',text));$('studio-conversation').append(entry);$('studio-conversation').scrollTop=$('studio-conversation').scrollHeight;}
-function review(changes){
-  pending=changes.length>0;$('studio-apply').disabled=!pending;
-  $('studio-review-panel').hidden=!pending;
-  if(!pending)$('studio-review-panel').open=false;
-  $('studio-review-title').textContent='Review '+changes.length+' proposed '+(changes.length===1?'change':'changes');
-  const list=$('studio-changes');list.replaceChildren();
-  if(!changes.length){list.append(node('p','No proposed file changes.'));return;}
-  for(const change of changes){
-    const row=document.createElement('details');row.className='studio-change '+change.kind;
-    row.append(node('summary',change.kind.toUpperCase()+' · '+change.path));
-    if(change.binary)row.append(node('p','Binary file change'));
-    else{
-      const diff=node('div','','studio-diff');
-      for(const [label,value] of [['Before',change.before],['After',change.after]]){const column=node('div');column.append(node('small',label),node('pre',value??''));diff.append(column);}
-      row.append(diff);
-    }
-    list.append(row);
+function selectArtifact(path){
+  selectedArtifact=path;
+  for(const item of $('studio-files').querySelectorAll('[data-artifact]')){
+    if(item.dataset.artifact===path)item.setAttribute('aria-current','true');
+    else item.removeAttribute('aria-current');
   }
+  previewArtifact(path);
+}
+$('studio-before').onclick=()=>previewArtifact(selectedArtifact,'before');
+$('studio-after').onclick=()=>previewArtifact(selectedArtifact,'after');
+
+function renderArtifacts(files,changes){
+  artifactPaths=files;
+  artifactChanges=new Map(changes.map(change=>[change.path,change]));
+  pending=changes.length>0;
+  $('studio-apply').disabled=!pending||busy;
+  $('studio-review-actions').hidden=!pending;
+  $('studio-review-title').textContent=pending?changes.length+' proposed '+(changes.length===1?'change':'changes'):'';
+  const paths=[...new Set([...files,...artifactChanges.keys()])].filter(file=>!file.startsWith('.cloudskills-')&&file!=='.skill-installer.json');
+  const list=$('studio-files');
+  list.replaceChildren();
+  list.hidden=!paths.length;
+  $('studio-artifacts-empty').hidden=!!paths.length;
+  for(const path of paths){
+    const item=node('button','','studio-file');
+    item.type='button';
+    item.dataset.artifact=path;
+    item.append(node('span',path));
+    const status=artifactChanges.get(path)?.kind;
+    if(status)item.append(node('span',status,'artifact-status '+status));
+    item.onclick=()=>selectArtifact(path);
+    list.append(item);
+  }
+  const current=paths.includes(selectedArtifact)?selectedArtifact:'';
+  const firstChange=changes.find(change=>paths.includes(change.path))?.path;
+  selectArtifact((artifactChanges.has(current)?current:firstChange)||current||(paths.includes('SKILL.md')?'SKILL.md':paths[0])||'');
+}
+function chat(role,text){
+  const entry=node('div','','studio-chat-entry '+role);
+  entry.append(node('strong',role==='user'?'You':'Assistant'),node('p',text));
+  const conversation=$('studio-conversation');
+  conversation.append(entry);
+  conversation.scrollTop=conversation.scrollHeight;
 }
 function formatSkillName(value){
   return value.normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase()
@@ -81,8 +121,7 @@ async function start(name,create){
   $('studio-history').hidden=create;
   $('studio-subtitle').textContent=name;
   $('studio-prompt').placeholder='Ask for a change or add more detail…';
-  files(r.files);
-  review([]);
+  renderArtifacts(r.files,[]);
 }
 window.openSkillStudio=async name=>{
   if($('studio-dialog').open)return;
@@ -91,7 +130,7 @@ window.openSkillStudio=async name=>{
   $('studio-start').hidden=!!name;$('studio-history').hidden=true;
   $('studio-subtitle').textContent=name||'Create a skill through conversation.';
   $('studio-prompt').placeholder=name?'Ask for a change or add more detail…':'Describe the skill you want to build…';
-  $('studio-conversation').replaceChildren();review([]);files([]);
+  selectedArtifact='';$('studio-conversation').replaceChildren();renderArtifacts([],[]);
   message('');
   $('studio-dialog').showModal();
   busy=true;$('studio-send').disabled=true;
@@ -132,7 +171,7 @@ $('studio-chat-form').onsubmit=async event=>{
     chat('user',prompt+(attachments.length?'\nAttachments: '+attachments.map(a=>a.name).join(', '):''));
     $('studio-prompt').value='';message('Assistant is working…');
     const r=await request('chat',{id:draft,profileId,prompt,attachments});
-    chat('assistant',r.message);files(r.files);review(r.changes);
+    chat('assistant',r.message);renderArtifacts(r.files,r.changes);
     attachmentsInput.value='';updateAttachments();
     message(r.changes.length?'Keep chatting to refine the draft, or review and approve it.':'');
   }catch(e){
@@ -147,7 +186,7 @@ $('studio-apply').onclick=async()=>{
     const r=await request('apply',{id:draft,keepDraft:true});
     if(r.draftId)draft=r.draftId;
     else { const reopened=await request('start',{slug:r.slug,create:false});draft=reopened.id; }
-    review([]);
+    renderArtifacts(artifactPaths,[]);
     $('studio-history').hidden=false;
     message('Revision saved. Keep chatting, or choose Done.');
     await window.refreshSkillsManager?.();
@@ -162,7 +201,7 @@ $('studio-history').onclick=async()=>{
     for(const revision of result.revisions){
       const row=node('div','','model-row');const info=node('div');info.append(node('strong',revision.message),node('p',new Date(revision.createdAt).toLocaleString()+' · '+revision.files+' files'));
       if(revision.conversation?.length){const details=document.createElement('details');details.append(node('summary','Conversation'),...revision.conversation.map(m=>node('p',m.role+': '+m.content)));info.append(details);}
-      row.append(info,button('Compare / restore',async()=>{if(pending&&!confirm('Replace the current unapproved draft?'))return;const r=await request('restore',{slug,revision:revision.id});if(draft)await request('discard',{id:draft});draft=r.id;files(r.files);review(r.changes);chat('assistant',r.message);$('history-dialog').close();message('Review and approve the restoration.');}));list.append(row);
+      row.append(info,button('Compare / restore',async()=>{if(pending&&!confirm('Replace the current unapproved draft?'))return;const r=await request('restore',{slug,revision:revision.id});if(draft)await request('discard',{id:draft});draft=r.id;renderArtifacts(r.files,r.changes);chat('assistant',r.message);$('history-dialog').close();message('Review and approve the restoration.');}));list.append(row);
     }
     $('history-message').textContent='';$('history-dialog').showModal();
   }catch(e){message(e.message);}
