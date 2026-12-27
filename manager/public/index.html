@@ -42,7 +42,47 @@
 <dialog id="category-dialog"><div class="dialog-head"><div><h2>Manage categories</h2><p>Create, rename or delete categories. Skills from deleted categories move to Uncategorized.</p></div><button type="button" id="close-categories" class="secondary">Close</button></div><form id="new-category-form"><label for="new-category">New category</label><div class="category-edit-row"><input id="new-category" maxlength="48" required placeholder="e.g. Engineering"><button class="primary" type="submit">Add category</button></div></form><div id="category-list"></div><p id="category-message" role="status"></p></dialog>
 <dialog id="github-dialog"><div class="dialog-head"><div><h2>Import from GitHub</h2><p>Preview a skill directory before importing its complete contents.</p></div><button type="button" id="close-github" class="secondary">Close</button></div><form id="github-form"><label for="github-url">GitHub skill URL</label><div class="category-edit-row"><input id="github-url" type="url" required placeholder="https://github.com/owner/repo/tree/main/skills/my-skill"><button class="primary" type="submit">Preview</button></div></form><div id="github-preview"></div><p id="github-message" role="status"></p></dialog>
 <dialog id="model-dialog"><div class="dialog-head"><div><h2>Model settings</h2><p>Connect the models you want to use in Skill Studio.</p></div><button class="secondary" id="model-close">Close</button></div><div id="model-list"></div><form id="model-form"><h3 id="model-form-title">Add model</h3><label>Profile name<input id="model-name" required placeholder="My model"></label><label>Provider<select id="model-provider"><option value="openai">OpenAI</option><option value="anthropic">Anthropic</option><option value="gemini">Gemini</option><option value="openrouter">OpenRouter</option><option value="custom">Custom OpenAI-compatible</option></select></label><label id="model-url-label" hidden>API base URL<input id="model-url" placeholder="https://api.example.com/v1"></label><label>Model ID<input id="model-id" required placeholder="Model identifier"></label><label>API key<input id="model-key" type="password" autocomplete="off" placeholder="Enter API key"></label><div class="studio-controls"><button type="submit" class="primary">Save model</button><button type="button" class="secondary" id="model-reset">New profile</button></div><p id="model-message" role="status"></p></form></dialog>
-<dialog id="studio-dialog"><div class="dialog-head"><div><h2>✳ AI Skill Studio</h2><p id="studio-subtitle">Create or improve a complete skill.</p></div><button id="studio-close" class="secondary">Close</button></div><div id="studio-start"><label>Skill name<input id="studio-slug" placeholder="my-skill" pattern="[a-z0-9][a-z0-9-]{0,63}"></label><button id="studio-begin" class="primary">Open workspace</button></div><div id="studio-workspace" hidden><div class="studio-model"><label>Model<select id="studio-model"></select></label><button id="studio-history" class="secondary">Version history</button></div><div class="studio-grid"><section class="studio-files"><h3>Files</h3><div id="studio-files"></div></section><section class="studio-chat"><h3>Assistant</h3><div id="studio-conversation" aria-live="polite"></div><form id="studio-chat-form"><label for="studio-prompt">Your instructions</label><textarea id="studio-prompt" rows="4" required placeholder="Describe what to build or change…"></textarea><label for="studio-attachments" class="attachment-label">Context attachments</label><input id="studio-attachments" type="file" multiple><div class="studio-controls"><button type="submit" class="primary">Send</button></div></form></section><section class="studio-review"><h3>Review changes</h3><div id="studio-changes"><p>Proposed changes will appear here.</p></div><div class="studio-controls"><button id="studio-apply" class="primary" disabled>Approve & apply</button><button id="studio-discard" class="secondary">Discard draft</button></div></section></div></div><p id="studio-message" role="status"></p></dialog>
+<dialog id="studio-dialog" aria-labelledby="studio-title">
+  <div class="dialog-head">
+    <div><h2 id="studio-title">✳ AI Skill Studio</h2><p id="studio-subtitle">Create a skill through conversation.</p></div>
+    <button type="button" id="studio-close" class="secondary">Done</button>
+  </div>
+  <div class="studio-model">
+    <label>Model<select id="studio-model"></select></label>
+    <button type="button" id="studio-configure" class="secondary">Model settings</button>
+    <button type="button" id="studio-history" class="secondary" hidden>Version history</button>
+  </div>
+  <div id="studio-conversation" role="log" aria-label="Skill conversation" aria-live="polite"></div>
+  <form id="studio-chat-form">
+    <div id="studio-start">
+      <label for="studio-slug">Skill name</label>
+      <input id="studio-slug" placeholder="e.g. Research Brief Builder" aria-describedby="studio-slug-preview" autocomplete="off">
+      <p id="studio-slug-preview"></p>
+    </div>
+    <div class="studio-composer">
+      <label class="visually-hidden" for="studio-prompt">Message</label>
+      <textarea id="studio-prompt" rows="3" required placeholder="Describe the skill you want to build…"></textarea>
+      <div class="studio-composer-actions">
+        <label class="secondary studio-attachment-button">Attach files<input id="studio-attachments" class="visually-hidden" type="file" multiple></label>
+        <span id="studio-attachment-count" role="status"></span>
+        <button id="studio-send" type="submit" class="primary">Send</button>
+      </div>
+    </div>
+  </form>
+  <p id="studio-message" role="status"></p>
+  <details class="studio-review" id="studio-review-panel" hidden>
+    <summary id="studio-review-title">Review changes</summary>
+    <div id="studio-changes"></div>
+    <div class="studio-controls">
+      <button type="button" id="studio-apply" class="primary" disabled>Approve &amp; save</button>
+      <button type="button" id="studio-discard" class="secondary">Discard draft</button>
+    </div>
+  </details>
+  <details class="studio-files" id="studio-files-panel" hidden>
+    <summary>Skill files</summary>
+    <div id="studio-files"></div>
+  </details>
+</dialog>
 <dialog id="history-dialog"><div class="dialog-head"><div><h2>Version history</h2><p>Review and restore approved revisions.</p></div><button id="history-close" class="secondary">Close</button></div><div id="history-list"></div><p id="history-message" role="status"></p></dialog>
 <script type="module" src="/studio.js"></script>
 </body></html>

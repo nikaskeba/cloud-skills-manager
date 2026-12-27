@@ -124,7 +124,7 @@ export function createStudio(library) {
     const record={id,createdAt:new Date().toISOString(),message,signature:signature(files),files:files.size,conversation};
     try{await materialize(path.join(stage,'files'),files);await writeJson(path.join(stage,'revision.json'),record);await fs.rename(stage,path.join(directory,id));return record;}finally{await fs.rm(stage,{recursive:true,force:true});}
   }
-  async function apply(d){
+  async function apply(d,keepDraft){
     if(applying.has(d.slug))throw new Error('Another revision is being applied.');
     applying.add(d.slug);
     const destination=path.join(library,d.slug);
@@ -143,7 +143,9 @@ export function createStudio(library) {
         await fs.rename(path.join(stage,'skill'),destination);
         try{recorded=await record(d.slug,d.files,d.message||'Approved revision',d.history);}catch(error){await fs.rename(destination,path.join(stage,'skill'));throw error;}
       }catch(error){if(backup)await fs.rename(backup,destination);throw error;}
-      drafts.delete(d.id);return {slug:d.slug,revision:recorded};
+      if(keepDraft)d.base=new Map(d.files);
+      else drafts.delete(d.id);
+      return {slug:d.slug,revision:recorded,...(keepDraft?{draftId:d.id}:{})};
     }finally{if(stage)await fs.rm(stage,{recursive:true,force:true});applying.delete(d.slug);}
   }
   return async function handle(route,method,input){
@@ -209,7 +211,11 @@ export function createStudio(library) {
         return {message:d.message,changes:changesBetween(d.base,d.files),files:[...d.files.keys()].sort()};
       }finally{d.busy=false;}
     }
-    if(route==='/api/studio/apply'){const d=draft(input.id);if(d.busy)throw new Error('Model is still working.');return apply(d);}
+    if(route==='/api/studio/apply'){
+      const d=draft(input.id);if(d.busy)throw new Error('Model is still working.');
+      d.busy=true;
+      try{return await apply(d,input.keepDraft===true);}finally{d.busy=false;}
+    }
     if(route==='/api/studio/discard'){const d=draft(input.id);if(d.busy)throw new Error('Model is still working.');drafts.delete(d.id);return {ok:true};}
     if(route==='/api/studio/history')return {revisions:await revisions(input.slug)};
     if(route==='/api/studio/restore'){

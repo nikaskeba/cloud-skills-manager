@@ -81,7 +81,8 @@ window.fetch=async(input,options)=>{
         if(skill&&!history.length)history.push({id:crypto.randomUUID(),createdAt:new Date().toISOString(),message:'Original version',files:Object.keys(skill.files).length,snapshot:clone(skill.files),conversation:[]});
         if(!skill){skill=sample(d.slug,'AI assisted skill','Uncategorized');state.library.push(skill);}
         skill.files=clone(d.files);history.push({id:crypto.randomUUID(),createdAt:new Date().toISOString(),message:d.message||'Approved demo revision',files:Object.keys(d.files).length,snapshot:clone(d.files),conversation:d.history});
-        drafts.delete(d.id);result={slug:d.slug,revision:history.at(-1)};break;
+        if(p.keepDraft)d.base=clone(d.files);else drafts.delete(d.id);
+        result={slug:d.slug,revision:history.at(-1),...(p.keepDraft?{draftId:d.id}:{})};break;
       }
       case 'studio/discard':drafts.delete(p.id);result={ok:true};break;
       case 'studio/history':result={revisions:[...(state.history[p.slug]||[])].reverse().map(({snapshot,...r})=>r)};break;
