@@ -235,6 +235,20 @@ async function showSkill(skill) {
   actions.append(deleteAction(skill));
   $('dialog').showModal();
 }
+
+const newSkillMenu = $('new-skill-menu');
+newSkillMenu.addEventListener('click', event => {
+  if (event.target.closest('button')) newSkillMenu.open = false;
+}, { capture: true });
+document.addEventListener('click', event => {
+  if (!newSkillMenu.contains(event.target)) newSkillMenu.open = false;
+});
+newSkillMenu.addEventListener('keydown', event => {
+  if (event.key !== 'Escape' || !newSkillMenu.open) return;
+  event.preventDefault();
+  newSkillMenu.open = false;
+  newSkillMenu.querySelector('summary').focus();
+});
 $('create').onclick = () => {
   activeFile = null; savedText = ''; $('file-image').hidden = true; $('text').hidden = false; $('file-browser').hidden = true; $('skill-workspace').classList.remove('with-files'); $('file-label').textContent = 'SKILL.md'; $('file-message').textContent = '';
   $('dialog-title').textContent = 'Create skill'; $('name-label').hidden = false; $('slug').required = true; $('slug').value = '';

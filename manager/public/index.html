@@ -20,7 +20,19 @@
   <a class="setup-link" href="/install.sh" download>↓ Download local installer</a><div class="sidebar-bottom"><span class="status-dot"></span> Local workspace</div>
 </aside>
 <main>
-  <header><canvas id="header-wave" aria-hidden="true"></canvas><div><p class="eyebrow">YOUR WORKSPACE</p><h1 id="heading">Skill library</h1><p id="subtitle">Manage skills and install them into your AI agents.</p></div><div class="header-actions"><button id="studio-new" class="primary">✳ Create with AI</button><button id="import-github" class="secondary">↓ Import from GitHub</button><button id="create" class="primary">＋ New skill</button></div></header>
+  <header><canvas id="header-wave" aria-hidden="true"></canvas><div><p class="eyebrow">YOUR WORKSPACE</p><h1 id="heading">Skill library</h1><p id="subtitle">Manage skills and install them into your AI agents.</p></div><div class="header-actions">
+    <button id="import-github" class="secondary" aria-label="Import from GitHub">
+      <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 005.47 7.59c.4.07.55-.17.55-.38v-1.49c-2.23.48-2.7-.95-2.7-.95-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.81.06 1.23.83 1.23.83.72 1.23 1.88.87 2.34.67.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.96 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.22 2.2.82A7.65 7.65 0 018 3.86c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.08-1.87 3.76-3.65 3.96.29.25.54.74.54 1.49v2.18c0 .21.15.46.55.38A8 8 0 0016 8c0-4.42-3.58-8-8-8Z"/></svg>
+      Import
+    </button>
+    <details id="new-skill-menu">
+      <summary class="primary">＋ New skill</summary>
+      <div class="new-skill-options">
+        <button type="button" id="create">Write it myself</button>
+        <button type="button" id="studio-new">Create with AI</button>
+      </div>
+    </details>
+  </div></header>
   <section class="stats" id="stats"></section>
   <section class="panel"><div class="toolbar"><div><h2 id="list-heading">Your skills</h2><p id="list-subtitle">Shared local library</p></div><select id="category-filter" aria-label="Filter by category"><option value="">All categories</option></select><input id="search" type="search" placeholder="Search skills…" aria-label="Search skills"></div><div id="skills"></div></section>
   <p id="toast" role="status"></p>
