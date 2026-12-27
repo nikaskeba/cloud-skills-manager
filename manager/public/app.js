@@ -149,13 +149,66 @@ function deleteAction(skill) {
   button.classList.add('danger');
   return button;
 }
+const targetPreferenceKey = 'cloud-skills-install-targets-v1';
+let installTargetPreference = null;
+try {
+  const saved = JSON.parse(localStorage.getItem(targetPreferenceKey));
+  if (Array.isArray(saved)) installTargetPreference = saved.filter(id => typeof id === 'string');
+} catch { /* Detected targets are the default. */ }
+
+function selectedInstallTargets() {
+  return data.targets.filter(target => installTargetPreference === null
+    ? target.skills.length > 0
+    : installTargetPreference.includes(target.id));
+}
+function openTargetSettings(onSave) {
+  const list = $('target-settings-list');
+  const selected = new Set(selectedInstallTargets().map(target => target.id));
+  list.replaceChildren();
+  for (const target of data.targets) {
+    const row = element('label', '', 'target-setting');
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.name = 'targets';
+    checkbox.value = target.id;
+    checkbox.checked = selected.has(target.id);
+    const count = target.skills.length;
+    row.append(checkbox, element('span', target.name), element('small', count
+      ? count + (count === 1 ? ' skill found' : ' skills found')
+      : 'No skills found'));
+    list.append(row);
+  }
+  $('target-settings-message').textContent = data.targets.length ? '' : 'No install targets are available.';
+  $('target-settings-form').onsubmit = event => {
+    event.preventDefault();
+    const values = new FormData(event.currentTarget).getAll('targets');
+    try {
+      localStorage.setItem(targetPreferenceKey, JSON.stringify(values));
+    } catch {
+      $('target-settings-message').textContent = 'Could not save target preferences in this browser.';
+      return;
+    }
+    installTargetPreference = values;
+    $('target-settings-dialog').close();
+    onSave?.();
+    notify('Install targets saved.');
+  };
+  $('target-settings-dialog').showModal();
+}
+$('target-settings').onclick = () => openTargetSettings();
+$('close-target-settings').onclick = () => $('target-settings-dialog').close();
+
 let activeFile;
 let savedText = '';
+let savedCategory = 'Uncategorized';
+let savingPreview = false;
 function isDirty() {
   return activeFile && !$('text').readOnly && $('text').value !== savedText;
 }
 function canDiscard() {
-  return !isDirty() || confirm('Discard unsaved changes?');
+  if (savingPreview) return false;
+  const categoryChanged = $('dialog').classList.contains('skill-preview-mode') && $('category').value !== savedCategory;
+  return (!isDirty() && !categoryChanged) || confirm('Discard unsaved changes?');
 }
 function syncLineNumbers() {
   const editor = $('text');
@@ -202,16 +255,46 @@ async function showSkill(skill) {
   };
   const targets = $('preview-targets');
   targets.replaceChildren();
-  $('preview-install').hidden = !!skill.target || !data.targets.length;
+  $('preview-install').hidden = !!skill.target;
   $('name-label').hidden = true; $('slug').required = false;
   $('file-browser').hidden = false;
   $('skill-workspace').classList.add('with-files');
   const actions = $('actions'); actions.replaceChildren();
-  const saveFile = action('Save file', async () => {
-    await api('skill/save', { ...query, file: activeFile, text: $('text').value });
-    savedText = $('text').value;
-    $('file-message').textContent = 'Saved.';
-    await refresh();
+  savedCategory = skill.category || 'Uncategorized';
+  $('category').value = savedCategory;
+  const save = action('Save', async () => {
+    const textChanged = isDirty();
+    const category = $('category').value || 'Uncategorized';
+    const categoryChanged = category !== savedCategory;
+    if (!textChanged && !categoryChanged) {
+      $('file-message').textContent = 'No changes to save.';
+      return;
+    }
+    savingPreview = true;
+    $('text').disabled = true;
+    $('category').disabled = true;
+    let fileSaved = false;
+    try {
+      if (textChanged) {
+        const text = $('text').value;
+        await api('skill/save', { ...query, file: activeFile, text });
+        savedText = text;
+        fileSaved = true;
+      }
+      if (categoryChanged) {
+        await api('category', { slug: skill.slug, category });
+        savedCategory = category;
+      }
+      await refresh();
+      if (categoryChanged) savedCategory = $('category').value;
+      $('file-message').textContent = 'Saved.';
+    } catch (error) {
+      $('file-message').textContent = (fileSaved ? 'File saved. Category update failed: ' : '') + error.message;
+    } finally {
+      $('text').disabled = false;
+      $('category').disabled = false;
+      savingPreview = false;
+    }
   }, true);
   function displayFile(fileResult) {
     activeFile = fileResult.file;
@@ -226,7 +309,6 @@ async function showSkill(skill) {
     if (image) $('file-image').src = '/api/skill/image?' + new URLSearchParams({ ...query, file: activeFile });
     else $('file-image').removeAttribute('src');
     $('file-message').textContent = image ? 'Image asset' : fileResult.reason || '';
-    saveFile.disabled = !fileResult.editable;
     $('text').scrollTop = 0;
     $('text').scrollLeft = 0;
     syncLineNumbers();
@@ -254,7 +336,7 @@ async function showSkill(skill) {
         parent = folders.get(prefix);
       }
       const button = action(parts.at(-1), async () => {
-        if (!canDiscard()) return;
+        if (savingPreview || (isDirty() && !confirm('Discard unsaved file edits?'))) return;
         displayFile(await api('skill?' + new URLSearchParams({ ...query, file: entry.path })));
       });
       button.className = 'file-button';
@@ -268,25 +350,31 @@ async function showSkill(skill) {
   $('file-search').oninput = () => renderFiles($('file-search').value);
   renderFiles();
   displayFile(result);
-  actions.append(saveFile);
-  $('category').value = skill.category || 'Uncategorized';
-  actions.append(action('Save category', async () => {
-    await api('category', { slug: skill.slug, category: $('category').value || 'Uncategorized' });
-    await refresh(); $('file-message').textContent = 'Category saved.';
-  }));
-  if (!skill.target) for (const target of data.targets) {
-    const installed = target.skills.some(s => s.slug === skill.slug);
-    const btn = action(target.name, async () => {
-      if (!canDiscard()) return;
-      await api('install', { slug: skill.slug, target: target.id }); await refresh(); $('dialog').close(); notify('Installed ' + skill.slug + ' to ' + target.name);
-    }, !installed && target.id === 'universal');
-    btn.classList.add('preview-target');
-    btn.title = installed ? target.name + ' installed' : 'Install to ' + target.name;
-    btn.setAttribute('aria-label', btn.title);
-    btn.disabled = installed;
-    if (installed) btn.append(element('span', '✓', 'preview-installed-mark'));
-    targets.append(btn);
+  actions.append(save);
+  function renderInstallTargets() {
+    const selected = selectedInstallTargets();
+    targets.replaceChildren();
+    targets.hidden = !selected.length;
+    $('preview-targets-empty').hidden = !!selected.length;
+    for (const target of selected) {
+      const installed = target.skills.some(s => s.slug === skill.slug);
+      const btn = action(target.name, async () => {
+        if (!canDiscard()) return;
+        await api('install', { slug: skill.slug, target: target.id });
+        await refresh();
+        $('dialog').close();
+        notify('Installed ' + skill.slug + ' to ' + target.name);
+      }, !installed && target.id === 'universal');
+      btn.classList.add('preview-target');
+      btn.title = installed ? target.name + ' installed' : 'Install to ' + target.name;
+      btn.setAttribute('aria-label', btn.title);
+      btn.disabled = installed;
+      if (installed) btn.append(element('span', '✓', 'preview-installed-mark'));
+      targets.append(btn);
+    }
   }
+  $('preview-target-settings').onclick = () => openTargetSettings(renderInstallTargets);
+  if (!skill.target) renderInstallTargets();
   actions.append(deleteAction(skill));
   $('dialog').showModal();
 }

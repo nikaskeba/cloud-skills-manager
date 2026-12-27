@@ -15,6 +15,7 @@
     <div class="nav-settings-items">
       <button type="button" class="nav" id="manage-categories">Categories</button>
       <button type="button" class="nav" id="studio-settings">Model settings</button>
+      <button type="button" class="nav" id="target-settings">Install targets</button>
     </div>
   </details></nav>
   <a class="setup-link" href="https://github.com/nikaskeba/cloud-skills-manager" target="_blank" rel="noopener">↗ GitHub source</a><div class="sidebar-bottom"><span class="status-dot"></span> Portfolio demo</div>
@@ -86,10 +87,25 @@
     <div class="skill-preview-footer">
       <div id="actions"></div>
       <section id="preview-install" aria-labelledby="preview-install-title" hidden>
-        <h3 id="preview-install-title">Install to</h3>
+        <div class="preview-install-heading">
+          <h3 id="preview-install-title">Install to</h3>
+          <button id="preview-target-settings" type="button" class="secondary preview-icon-button" aria-label="Manage install targets" title="Manage install targets">⚙</button>
+        </div>
         <div id="preview-targets"></div>
+        <p id="preview-targets-empty" hidden>Choose install targets in Settings.</p>
       </section>
     </div>
+  </form>
+</dialog>
+<dialog id="target-settings-dialog" aria-labelledby="target-settings-title">
+  <div class="dialog-head">
+    <div><h2 id="target-settings-title">Install targets</h2><p>Choose the coding agents you use. Your selection controls which install buttons appear in skill previews.</p></div>
+    <button type="button" id="close-target-settings" class="secondary">Close</button>
+  </div>
+  <form id="target-settings-form">
+    <div id="target-settings-list"></div>
+    <p id="target-settings-message" role="status"></p>
+    <div class="studio-controls"><button type="submit" class="primary">Save targets</button></div>
   </form>
 </dialog>
 <dialog id="assign-category-dialog"><div class="dialog-head"><h2>Change category</h2><button type="button" id="assign-category-close" class="secondary">Close</button></div><p id="assign-skill-name"></p><form id="assign-category-form"><label>Category<select id="assign-category-value" required><option value="Uncategorized">Uncategorized</option></select></label><div class="studio-controls"><button class="primary" type="submit">Save category</button></div><p id="assign-category-message" role="status"></p></form></dialog>
