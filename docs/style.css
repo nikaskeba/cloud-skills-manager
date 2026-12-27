@@ -199,7 +199,7 @@ aside .nav{margin-bottom:0}
 #new-skill-menu summary::-webkit-details-marker{display:none}
 #new-skill-menu summary::after{content:"";width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);margin-top:-3px}
 #new-skill-menu[open] summary::after{transform:rotate(225deg);margin-top:3px}
-header .header-actions:has(#new-skill-menu[open]){z-index:2}
+header:has(#new-skill-menu[open]){z-index:2}
 .new-skill-options{position:absolute;top:calc(100% + 7px);right:0;min-width:175px;padding:5px;background:#101719;border:1px solid #39524b;border-radius:10px;box-shadow:0 10px 25px #0008}
 .new-skill-options button{display:block;width:100%;border:0;border-radius:6px;padding:9px 11px;background:none;color:#ecf5f2;text-align:left;white-space:nowrap}
 .new-skill-options button:hover,.new-skill-options button:focus-visible{background:#1b372d}

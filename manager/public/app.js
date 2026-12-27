@@ -239,7 +239,7 @@ async function showSkill(skill) {
 const newSkillMenu = $('new-skill-menu');
 newSkillMenu.addEventListener('click', event => {
   if (event.target.closest('button')) newSkillMenu.open = false;
-}, { capture: true });
+});
 document.addEventListener('click', event => {
   if (!newSkillMenu.contains(event.target)) newSkillMenu.open = false;
 });
