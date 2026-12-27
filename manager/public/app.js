@@ -81,9 +81,12 @@ function render() {
   $('list-heading').textContent = view === 'library' ? 'Your skills' : 'Agent directories';
   $('list-subtitle').textContent = view === 'library' ? 'Shared local library' : 'Skills detected on this computer';
   const stats = $('stats');
+  stats.hidden = view === 'installed';
   stats.replaceChildren();
-  for (const [icon, label, count] of [['▱', 'Library skills', data.library.length], ['◇', 'Installations', data.targets.reduce((n, t) => n + t.skills.length, 0)], ['✦', 'Agent targets', data.targets.length]]) {
-    const card = element('div', '', 'stat'); card.append(element('span', icon, 'stat-icon'), element('span', label, 'stat-label'), element('strong', count)); stats.append(card);
+  if (!stats.hidden) {
+    for (const [icon, label, count] of [['▱', 'Library skills', data.library.length], ['◇', 'Installations', data.targets.reduce((n, t) => n + t.skills.length, 0)], ['✦', 'Agent targets', data.targets.length]]) {
+      const card = element('div', '', 'stat'); card.append(element('span', icon, 'stat-icon'), element('span', label, 'stat-label'), element('strong', count)); stats.append(card);
+    }
   }
   const results = view === 'library' ? data.library : data.targets.flatMap(t => t.skills.map(s => ({ ...s, target: t })));
   const list = $('skills'); list.replaceChildren();

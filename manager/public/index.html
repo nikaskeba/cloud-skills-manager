@@ -10,7 +10,13 @@
 <body>
 <aside>
   <div class="brand"><span class="logo">✳</span><div>Cloud Skills<small>Manager</small></div></div>
-  <nav><button class="nav active" data-view="library"><span class="nav-icon">▱</span> Library</button><button class="nav" data-view="installed"><span class="nav-icon">▦</span> Installed skills</button><button class="nav" id="manage-categories"><span class="nav-icon">◇</span> Categories</button><button id="studio-settings" class="nav"><span class="nav-icon">⚙</span> Model settings</button></nav>
+  <nav><button class="nav active" data-view="library"><span class="nav-icon">▱</span> Library</button><button class="nav" data-view="installed"><span class="nav-icon">▦</span> Installed skills</button><details class="nav-settings">
+    <summary class="nav"><span class="nav-icon" aria-hidden="true">⚙</span> Settings</summary>
+    <div class="nav-settings-items">
+      <button type="button" class="nav" id="manage-categories">Categories</button>
+      <button type="button" class="nav" id="studio-settings">Model settings</button>
+    </div>
+  </details></nav>
   <a class="setup-link" href="/install.sh" download>↓ Download local installer</a><div class="sidebar-bottom"><span class="status-dot"></span> Local workspace</div>
 </aside>
 <main>

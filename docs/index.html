@@ -10,7 +10,13 @@
 <body>
 <aside>
   <div class="brand"><span class="logo">✳</span><div>Cloud Skills<small>Manager</small></div></div>
-  <nav><button class="nav active" data-view="library"><span class="nav-icon">▱</span> Library</button><button class="nav" data-view="installed"><span class="nav-icon">▦</span> Installed skills</button><button class="nav" id="manage-categories"><span class="nav-icon">◇</span> Categories</button><button id="studio-settings" class="nav"><span class="nav-icon">⚙</span> Model settings</button></nav>
+  <nav><button class="nav active" data-view="library"><span class="nav-icon">▱</span> Library</button><button class="nav" data-view="installed"><span class="nav-icon">▦</span> Installed skills</button><details class="nav-settings">
+    <summary class="nav"><span class="nav-icon" aria-hidden="true">⚙</span> Settings</summary>
+    <div class="nav-settings-items">
+      <button type="button" class="nav" id="manage-categories">Categories</button>
+      <button type="button" class="nav" id="studio-settings">Model settings</button>
+    </div>
+  </details></nav>
   <a class="setup-link" href="https://github.com/nikaskeba/cloud-skills-manager" target="_blank" rel="noopener">↗ GitHub source</a><div class="sidebar-bottom"><span class="status-dot"></span> Portfolio demo</div>
 </aside>
 <main><div class="demo-banner"><strong>Interactive portfolio demo</strong><span>Sample skills · browser-local changes · simulated AI</span></div>

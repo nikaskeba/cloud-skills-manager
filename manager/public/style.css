@@ -164,3 +164,27 @@ header .header-actions{display:flex;gap:9px;flex-wrap:wrap;justify-content:flex-
   background-size:5px 5px;
   background-repeat:no-repeat;
 }
+
+/* Keep navigation together at the top of the sidebar. */
+aside{align-self:start;align-items:stretch;justify-content:flex-start;overflow-y:auto}
+aside .brand{align-items:flex-start;padding-bottom:28px}
+aside nav{display:grid;gap:4px}
+aside .nav{margin-bottom:0}
+.sidebar-bottom{margin-top:12px}
+.nav-settings{min-width:0}
+.nav-settings summary{cursor:pointer;list-style:none}
+.nav-settings summary::-webkit-details-marker{display:none}
+.nav-settings summary::after{content:"";width:6px;height:6px;margin-left:auto;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg)}
+.nav-settings[open] summary::after{transform:rotate(225deg)}
+.nav-settings-items{display:grid;gap:2px;margin:4px 0 6px 24px;padding-left:6px;border-left:1px solid #31413e}
+.nav-settings-items .nav{padding:9px 12px;font-size:13px}
+.stats[hidden]{display:none}
+.stats[hidden] + .panel{margin-top:18px}
+@media(max-width:720px){
+  aside{flex-direction:column;flex-wrap:nowrap;gap:12px}
+  aside .brand{padding-bottom:0}
+  aside nav{grid-template-columns:1fr 1fr}
+  .nav-settings{grid-column:1/-1}
+  .nav-settings-items{grid-template-columns:1fr 1fr}
+  aside .setup-link{align-self:flex-start}
+}
