@@ -21,8 +21,9 @@ main,.panel,#skills,.skill,.toolbar{min-width:0}
 
 /* Dark workspace theme */
 :root{color-scheme:dark;--mint:#47f4ad;--ink:#070a0b;--surface:#101516;--line:#293537;--muted:#a9b5b8}
-body{background:var(--ink);color:#f5f8f8;grid-template-columns:247px minmax(0,1fr);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-aside{background:#070b0c;border-right:1px solid #354144;padding:26px 17px;color:#f4f7f7}
+html{background:var(--ink)}
+body{width:100%;max-width:1440px;margin-inline:auto;padding-inline:clamp(16px,3vw,48px);background:var(--ink);color:#f5f8f8;grid-template-columns:clamp(180px,17vw,220px) minmax(0,1120px);column-gap:clamp(20px,3vw,44px);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+aside{background:transparent;padding:26px 0;color:#f4f7f7}
 .brand{font-size:21px;letter-spacing:-.65px;padding-bottom:48px;gap:11px}
 .brand small{color:#d0d8da;font-size:14px;letter-spacing:0}
 .logo{background:transparent;color:var(--mint);font-size:36px;width:38px;height:38px}
@@ -32,10 +33,10 @@ aside{background:#070b0c;border-right:1px solid #354144;padding:26px 17px;color:
 .nav:hover{background:#13231f}
 .sidebar-bottom{color:#d7e3df}
 .status-dot{background:var(--mint);box-shadow:0 0 9px #47f4ad50}
-main{padding:54px clamp(24px,4vw,66px) 72px;max-width:1760px}
+main{padding:40px 0 64px;max-width:1120px}
 header{position:relative;isolation:isolate;min-height:124px}
 header>div,header>button{position:relative;z-index:1}
-#header-wave{position:absolute;z-index:-1;pointer-events:none;top:-70px;right:-15px;width:min(900px,82%);height:272px;opacity:.84;mask-image:linear-gradient(to right,transparent 0%,#000 25%,#000 86%,transparent)}
+#header-wave{position:absolute;z-index:-1;pointer-events:none;top:-70px;right:0;width:min(900px,82%);height:272px;opacity:.84;mask-image:linear-gradient(to right,transparent 0%,#000 25%,#000 86%,transparent)}
 h1{font-size:clamp(30px,3.1vw,48px);font-weight:750;letter-spacing:-1.9px;color:#f7fafa;margin:9px 0 8px}
 h2{font-size:20px;letter-spacing:-.45px}
 p{color:#aeb9bc}
@@ -66,7 +67,7 @@ button:disabled{opacity:.55;cursor:default}
 #toast{color:var(--mint)}
 dialog{background:#101719;border-color:#3d514b;color:#f1f8f5;box-shadow:0 15px 80px #000b}
 dialog::backdrop{background:#040808c9;backdrop-filter:blur(4px)}
-@media(max-width:720px){body{grid-template-columns:minmax(0,1fr)}aside{border-right:0;border-bottom:1px solid #31413e}.brand{padding:0;font-size:17px}.nav{font-size:12px;padding:8px}.nav-icon{font-size:16px}main{padding:26px 16px}header{min-height:115px}#header-wave{width:100%;height:190px;top:-25px;right:0;opacity:.55}.stats{gap:9px}.stat{padding:14px 10px;min-height:100px}.stat-icon{position:static;display:block;font-size:20px!important;margin-bottom:5px}.stat-label{font-size:11px!important}.stat strong{font-size:28px}.toolbar{padding:16px}.toolbar input{width:100%}.skill{padding:14px}.skill .details{flex-basis:calc(100% - 65px)}}
+@media(max-width:720px){body{grid-template-columns:minmax(0,1fr)}aside{border:0}.brand{padding:0;font-size:17px}.nav{font-size:12px;padding:8px}.nav-icon{font-size:16px}main{padding:26px 0 40px}header{min-height:115px}#header-wave{width:100%;height:190px;top:-25px;right:0;opacity:.55}.stats{gap:9px}.stat{padding:14px 10px;min-height:100px}.stat-icon{position:static;display:block;font-size:20px!important;margin-bottom:5px}.stat-label{font-size:11px!important}.stat strong{font-size:28px}.toolbar{padding:16px}.toolbar input{width:100%}.skill{padding:14px}.skill .details{flex-basis:calc(100% - 65px)}}
 .setup-link{display:block;color:#67f9c4;text-decoration:none;padding:12px 8px;margin-top:24px;border:1px solid #286451;border-radius:8px;font-size:12px}
 .setup-link:hover{background:#12382c}
 #category-filter{min-width:130px;max-width:200px;background:#111718;border:1px solid #39474a;color:#ecf5f2;border-radius:9px;padding:11px;font:inherit}
@@ -262,7 +263,8 @@ aside .nav{margin-bottom:0}
 .stats[hidden]{display:none}
 .stats[hidden] + .panel{margin-top:18px}
 @media(max-width:720px){
-  aside{flex-direction:column;flex-wrap:nowrap;gap:12px}
+  body{column-gap:0}
+  aside{flex-direction:column;flex-wrap:nowrap;gap:12px;padding:16px 0 0}
   aside .brand{padding-bottom:0}
   aside nav{grid-template-columns:1fr 1fr}
   .nav-settings{grid-column:1/-1}
