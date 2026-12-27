@@ -81,20 +81,82 @@ dialog::backdrop{background:#040808c9;backdrop-filter:blur(4px)}
 #category-dialog{max-height:85vh;overflow:auto}
 #category-dialog .dialog-head{align-items:start}
 @media(max-width:720px){aside nav{flex-wrap:wrap}.category-edit-row{gap:6px}.category-edit-row button{min-width:0;padding:9px}}
-#dialog{width:min(1000px,94vw);max-height:90vh;overflow:auto}
-.skill-workspace{margin-top:20px}
-.skill-workspace.with-files{display:grid;grid-template-columns:minmax(150px,235px) minmax(0,1fr);gap:16px}
-#file-browser{min-width:0;border:1px solid #344143;border-radius:10px;background:#0b1314;padding:10px;max-height:440px;overflow:auto}
-#file-browser h3{margin:3px 8px 12px;color:#9db9b0;font-size:12px;text-transform:uppercase;letter-spacing:1px}
-.file-button{display:block;width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;background:transparent;border:1px solid transparent;color:#c3d8d1;border-radius:7px;font:12px ui-monospace,monospace;padding:9px 8px}
-.file-button:hover,.file-button.active{background:#173d31;border-color:#286b50;color:#67f9c4}
-.file-editor{min-width:0}
-.file-editor label{margin:0 0 8px;font-family:ui-monospace,monospace;color:#a9f4cc;overflow-wrap:anywhere}
-.file-editor textarea{min-height:260px;margin:0}
-#file-message{min-height:22px;margin-top:5px;color:var(--mint);font-size:12px}
+#dialog{width:min(950px,94vw);max-height:94vh;overflow:auto;padding:14px;background:#061011}
+#dialog.skill-preview-mode{width:min(1460px,97vw)}
+#dialog [hidden]{display:none!important}
+.skill-preview-header,.skill-preview-footer,#file-browser,.file-editor,.skill-preview-details{border:1px solid #2b494b;border-radius:13px;background:#0a191a}
+.skill-preview-header{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;gap:16px;padding:16px 18px;background:linear-gradient(115deg,#091616 45%,#0a2b26 85%,#071617)}
+.skill-preview-header::before{content:"";position:absolute;z-index:-1;pointer-events:none;width:55%;height:180%;right:0;bottom:22%;border-bottom:2px solid #4df1bb65;border-radius:0 0 60% 55%;transform:rotate(9deg);box-shadow:0 14px 26px #35edb244,0 32px 60px #09ce8d32,inset 0 -18px 38px #02b48234}
+.skill-preview-mark{flex:0 0 52px;height:52px;display:grid;place-items:center;border:1px solid #318d71;border-radius:12px;color:#64f6bf;background:linear-gradient(140deg,#0e3429,#0b1e20)}
+.skill-preview-title{min-width:0;flex:1}
+.skill-preview-title h2{margin:0;font-size:clamp(20px,2.45vw,32px);letter-spacing:-.03em;overflow-wrap:anywhere}
+#preview-description{font-size:14px;color:#bacdcd;margin:3px 0 0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#preview-description:empty{display:none}
+.preview-icon-button{display:inline-grid;place-items:center;flex:0 0 34px;width:34px;height:34px;padding:0;background:#0a1b1c}
+#close{align-self:flex-start;font-size:24px;line-height:1}
+.skill-workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(185px,.4fr);gap:12px;margin:12px 0}
+.skill-workspace.with-files{grid-template-columns:minmax(140px,.56fr) minmax(0,1.8fr) minmax(175px,.8fr)}
+#file-browser,.file-editor,.skill-preview-details{min-width:0;overflow:hidden}
+#file-browser{padding:12px}
+#file-browser h3{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px;font-size:14px;color:#ecf7f4}
+#preview-file-count{font:11px ui-monospace,monospace;color:#9db9b0}
+#skill-files{max-height:clamp(170px,40vh,420px);overflow:auto}
+.file-button{display:flex;align-items:center;gap:7px;width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;background:transparent;border:1px solid transparent;color:#c3d8d1;border-radius:7px;font:13px system-ui,sans-serif;padding:8px}
+.file-button svg{flex:none;width:15px;height:15px;color:#8de3c8}
+.file-button:hover,.file-button.active{background:linear-gradient(100deg,#153f34,#0e2f29);border-color:#328c70;color:#73fbd0}
+.file-editor{display:flex;flex-direction:column}
+.preview-editor-toolbar{display:flex;align-items:center;gap:8px;padding:8px;min-height:50px;border-bottom:1px solid #2b494b;background:#0c1d1e}
+.preview-editor-toolbar label{margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:8px 10px;border-radius:7px 7px 0 0;border-bottom:2px solid #61efb5;background:#10392e;font:600 12px ui-monospace,monospace;color:#b6f5df}
+#preview-file-language{margin-left:auto;color:#a6b9b8;font-size:12px;white-space:nowrap}
+#preview-ai{padding:7px 9px;font-size:12px}
+.preview-code{display:grid;grid-template-columns:auto minmax(0,1fr);height:clamp(265px,43vh,480px);background:#070e10}
+#preview-line-numbers,#dialog #text{margin:0;padding:12px 10px;font:13px/1.6 ui-monospace,monospace;tab-size:2}
+#preview-line-numbers{height:100%;overflow:hidden;min-width:37px;text-align:right;color:#819797;background:#0a1315;border-right:1px solid #1c282b;user-select:none}
+#dialog #text{height:100%;min-height:0;min-width:0;resize:none;border:0;border-radius:0;color:#e7f3f2;background:transparent;white-space:pre;overflow:auto}
+#dialog #text:focus-visible{outline:1px solid #4db497;outline-offset:-1px}
+#dialog #file-image{grid-column:1/-1;max-width:100%;max-height:100%;object-fit:contain;justify-self:center;align-self:center;margin:0;border:0}
+#file-message{min-height:25px;margin:0;padding:4px 10px;border-top:1px solid #203434;color:var(--mint);font-size:12px}
+.skill-preview-details{padding:14px}
+.skill-preview-details label{margin:0 0 15px;font-size:13px}
+.skill-preview-details label input{background:#0b1718}
+.preview-field-label{font-weight:650;font-size:13px;color:#eef5f4}
+.preview-value{margin:6px 0 15px;padding:9px 11px;overflow-wrap:anywhere;border:1px solid #345253;border-radius:8px;color:#d9e8e6;background:#0b1718}
+#preview-about{padding:11px;border:1px solid #2a755f;border-radius:9px;background:linear-gradient(135deg,#0c241f,#0f3029)}
+#preview-about h3{margin:0 0 8px;color:#e5faf3;font-size:13px}
+#preview-about dl{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:0;color:#adc6bd;font-size:12px}
+#preview-about dd{margin:0;text-align:right;overflow-wrap:anywhere}
+.skill-preview-footer{display:flex;align-items:center;gap:16px;padding:12px}
+#dialog #actions{margin:0;align-items:center;min-width:0;flex:none}
+#preview-install{flex:1;min-width:0;padding-left:14px;border-left:1px solid #294647;display:flex;align-items:flex-start;gap:10px}
+#preview-install h3{margin:7px 0 0;white-space:nowrap;font-size:13px}
+#preview-targets{flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px}
+#preview-targets .preview-target{display:flex;align-items:center;justify-content:center;gap:5px;padding:6px 8px;font-size:12px;white-space:normal}
+#preview-targets .secondary{border-color:#2d725b;background:#0b221e}
+#preview-targets .secondary:hover{background:#143b31}
+.preview-installed-mark{color:#a5edc9}
 .secondary.danger{color:#ff9c98;border-color:#663d40;background:#281719}
 .secondary.danger:hover{background:#482327;border-color:#aa6265}
-@media(max-width:700px){.skill-workspace.with-files{grid-template-columns:1fr}#file-browser{max-height:155px}.skill .secondary.danger{min-width:0}}
+#dialog .skill-workspace.editor-focused{grid-template-columns:minmax(0,1fr)}
+.editor-focused #file-browser,.editor-focused .skill-preview-details{display:none}
+.editor-focused .preview-code{height:clamp(330px,55vh,620px)}
+@media(max-width:940px){
+  .skill-preview-footer{align-items:stretch;flex-direction:column;gap:10px}
+  #preview-install{padding:10px 0 0;border-left:0;border-top:1px solid #294647}
+}
+@media(max-width:700px){
+  .skill-workspace,.skill-workspace.with-files{grid-template-columns:minmax(0,1fr)}
+  .skill-preview-header{gap:10px;padding:12px}
+  .skill-preview-mark{flex-basis:38px;height:38px}
+  .skill-preview-mark svg{width:24px}
+  #skill-files{max-height:142px}
+  #preview-file-language{display:none}
+  #preview-ai{margin-left:auto}
+  #preview-expand{margin-left:auto}
+  #preview-ai:not([hidden]) + #preview-expand{margin-left:0}
+  #preview-install{display:block}
+  #preview-install h3{margin:0 0 7px}
+  .skill .secondary.danger{min-width:0}
+}
 header .header-actions{display:flex;gap:9px;flex-wrap:wrap;justify-content:flex-end}
 #github-dialog{width:min(760px,94vw)}
 #github-preview{margin-top:20px}

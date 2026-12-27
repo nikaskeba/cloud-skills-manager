@@ -27,7 +27,8 @@ const icons = {
   delete: ['M4 7h16','M9 7V4h6v3','m6 7 1 14h10l1-14','M10 11v6','M14 11v6'],
   ai: ['M12 2v20','M2 12h20','m5 5 14 14','M19 5 5 19'],
   category: ['M3 4h8l10 10-7 7L3 10V4Z','M7 8h.01'],
-  save: ['m5 12 4 4L19 6']
+  save: ['m5 12 4 4L19 6'],
+  file: ['M6 3h8l4 4v14H6z','M14 3v5h4']
 };
 function iconAction(label, icon, fn, primary = false) {
   const button = action(label, fn, primary);
@@ -35,6 +36,10 @@ function iconAction(label, icon, fn, primary = false) {
   button.title = label;
   button.setAttribute('aria-label', label);
   button.replaceChildren();
+  button.append(makeIcon(icon));
+  return button;
+}
+function makeIcon(icon) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
   svg.setAttribute('viewBox','0 0 24 24');
   svg.setAttribute('width','18');svg.setAttribute('height','18');
@@ -42,8 +47,7 @@ function iconAction(label, icon, fn, primary = false) {
   svg.setAttribute('stroke-width','1.8');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');
   svg.setAttribute('aria-hidden','true');
   for (const d of icons[icon]) { const p = document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',d);svg.append(p); }
-  button.append(svg);
-  return button;
+  return svg;
 }
 for (const id of ['category', 'assign-category-value']) {
   const select = $(id);
@@ -153,10 +157,52 @@ function isDirty() {
 function canDiscard() {
   return !isDirty() || confirm('Discard unsaved changes?');
 }
+function syncLineNumbers() {
+  const editor = $('text');
+  $('preview-line-numbers').hidden = editor.hidden;
+  $('preview-line-numbers').textContent = editor.value.split('\n').map((_, i) => i + 1).join('\n');
+  $('preview-line-numbers').scrollTop = editor.scrollTop;
+}
+$('text').addEventListener('input', syncLineNumbers);
+$('text').addEventListener('scroll', () => { $('preview-line-numbers').scrollTop = $('text').scrollTop; });
+
+function expandSkillEditor(expanded) {
+  $('skill-workspace').classList.toggle('editor-focused', expanded);
+  const button = $('preview-expand');
+  const label = expanded ? 'Restore layout' : 'Expand editor';
+  button.setAttribute('aria-pressed', String(expanded));
+  button.setAttribute('aria-label', label);
+  button.title = label;
+}
+$('preview-expand').onclick = () => expandSkillEditor($('preview-expand').getAttribute('aria-pressed') !== 'true');
+
+function fileLanguage(file) {
+  return ({ md:'Markdown', json:'JSON', yaml:'YAML', yml:'YAML', js:'JavaScript', ts:'TypeScript',
+    py:'Python', sh:'Shell', png:'Image', jpg:'Image', jpeg:'Image', gif:'Image', webp:'Image' })[file.split('.').at(-1)?.toLowerCase()] || 'Text';
+}
+
 async function showSkill(skill) {
   const query = { slug: skill.slug, ...(skill.target ? { target: skill.target.id } : {}) };
   const result = await api('skill?' + new URLSearchParams(query));
+  $('dialog').classList.add('skill-preview-mode');
+  expandSkillEditor(false);
   $('dialog-title').textContent = skill.slug;
+  $('preview-description').textContent = skill.description || '';
+  $('preview-name').hidden = false;
+  $('preview-skill-name').textContent = skill.slug;
+  $('preview-about').hidden = false;
+  $('preview-location').textContent = skill.target?.name || 'Local library';
+  $('preview-file-count').textContent = result.files.length;
+  $('preview-total-files').textContent = result.files.length;
+  $('preview-ai').hidden = !!skill.target;
+  $('preview-ai').onclick = async () => {
+    if (!canDiscard()) return;
+    $('dialog').close();
+    await window.openSkillStudio(skill.slug);
+  };
+  const targets = $('preview-targets');
+  targets.replaceChildren();
+  $('preview-install').hidden = !!skill.target || !data.targets.length;
   $('name-label').hidden = true; $('slug').required = false;
   $('file-browser').hidden = false;
   $('skill-workspace').classList.add('with-files');
@@ -171,6 +217,7 @@ async function showSkill(skill) {
     activeFile = fileResult.file;
     savedText = fileResult.text;
     $('file-label').textContent = activeFile;
+    $('preview-file-language').textContent = fileLanguage(activeFile);
     $('text').value = savedText;
     $('text').readOnly = !fileResult.editable;
     const image = /\.(png|jpe?g|gif|webp)$/i.test(activeFile);
@@ -180,6 +227,9 @@ async function showSkill(skill) {
     else $('file-image').removeAttribute('src');
     $('file-message').textContent = image ? 'Image asset' : fileResult.reason || '';
     saveFile.disabled = !fileResult.editable;
+    $('text').scrollTop = 0;
+    $('text').scrollLeft = 0;
+    syncLineNumbers();
     for (const button of $('skill-files').querySelectorAll('.file-button')) button.classList.toggle('active', button.dataset.file === activeFile);
   }
   $('file-search').value = '';
@@ -211,6 +261,7 @@ async function showSkill(skill) {
       button.title = entry.path;
       button.dataset.file = entry.path;
       button.classList.toggle('active', entry.path === activeFile);
+      button.prepend(makeIcon('file'));
       parent.append(button);
     }
   }
@@ -218,7 +269,6 @@ async function showSkill(skill) {
   renderFiles();
   displayFile(result);
   actions.append(saveFile);
-  if (!skill.target) actions.append(action('✳ Edit with AI', async () => { if (!canDiscard()) return; $('dialog').close(); await window.openSkillStudio(skill.slug); }));
   $('category').value = skill.category || 'Uncategorized';
   actions.append(action('Save category', async () => {
     await api('category', { slug: skill.slug, category: $('category').value || 'Uncategorized' });
@@ -226,11 +276,16 @@ async function showSkill(skill) {
   }));
   if (!skill.target) for (const target of data.targets) {
     const installed = target.skills.some(s => s.slug === skill.slug);
-    const btn = action(installed ? target.name + ' installed' : 'Install to ' + target.name, async () => {
+    const btn = action(target.name, async () => {
       if (!canDiscard()) return;
       await api('install', { slug: skill.slug, target: target.id }); await refresh(); $('dialog').close(); notify('Installed ' + skill.slug + ' to ' + target.name);
-    }, !installed);
-    btn.disabled = installed; actions.append(btn);
+    }, !installed && target.id === 'universal');
+    btn.classList.add('preview-target');
+    btn.title = installed ? target.name + ' installed' : 'Install to ' + target.name;
+    btn.setAttribute('aria-label', btn.title);
+    btn.disabled = installed;
+    if (installed) btn.append(element('span', '✓', 'preview-installed-mark'));
+    targets.append(btn);
   }
   actions.append(deleteAction(skill));
   $('dialog').showModal();
@@ -250,10 +305,16 @@ newSkillMenu.addEventListener('keydown', event => {
   newSkillMenu.querySelector('summary').focus();
 });
 $('create').onclick = () => {
+  $('dialog').classList.remove('skill-preview-mode');
+  expandSkillEditor(false);
+  $('preview-description').textContent = '';
+  $('preview-file-language').textContent = 'Markdown';
+  for (const id of ['preview-name', 'preview-about', 'preview-ai', 'preview-install']) $(id).hidden = true;
   activeFile = null; savedText = ''; $('file-image').hidden = true; $('text').hidden = false; $('file-browser').hidden = true; $('skill-workspace').classList.remove('with-files'); $('file-label').textContent = 'SKILL.md'; $('file-message').textContent = '';
   $('dialog-title').textContent = 'Create skill'; $('name-label').hidden = false; $('slug').required = true; $('slug').value = '';
   $('category').value = 'Uncategorized';
   $('text').readOnly = false; $('text').value = '---\nname: my-skill\ndescription: Describe when this skill should be used.\n---\n\n# Instructions\n';
+  syncLineNumbers();
   $('actions').replaceChildren(action('Create skill', async () => {
     if (!$('editor').reportValidity()) return;
     await api('create', { slug: $('slug').value, text: $('text').value }); await api('category', { slug: $('slug').value, category: $('category').value || 'Uncategorized' }); await refresh(); $('dialog').close(); notify('Skill created.');

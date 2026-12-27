@@ -37,7 +37,61 @@
   <section class="panel"><div class="toolbar"><div><h2 id="list-heading">Your skills</h2><p id="list-subtitle">Shared local library</p></div><select id="category-filter" aria-label="Filter by category"><option value="">All categories</option></select><input id="search" type="search" placeholder="Search skills…" aria-label="Search skills"></div><div id="skills"></div></section>
   <p id="toast" role="status"></p>
 </main>
-<dialog id="dialog"><form id="editor"><div class="dialog-head"><h2 id="dialog-title">Skill details</h2><button type="button" id="close" class="secondary">Close</button></div><label id="name-label">Skill name<input id="slug" required pattern="[a-z0-9][a-z0-9-]{0,79}" placeholder="my-skill"></label><div id="skill-workspace" class="skill-workspace"><div id="file-browser"><h3>Files</h3><input id="file-search" type="search" placeholder="Find a file…" aria-label="Find a file"><div id="skill-files"></div></div><div class="file-editor"><label id="file-label" for="text">SKILL.md</label><textarea id="text" rows="17" spellcheck="false"></textarea><img id="file-image" hidden alt="Skill asset preview"><p id="file-message" role="status"></p></div></div><label id="category-label">Category<select id="category"><option value="Uncategorized">Uncategorized</option></select></label><div id="actions"></div></form></dialog>
+<dialog id="dialog" aria-labelledby="dialog-title">
+  <form id="editor">
+    <div class="skill-preview-header">
+      <div class="skill-preview-mark" aria-hidden="true">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg>
+      </div>
+      <div class="skill-preview-title">
+        <h2 id="dialog-title">Skill details</h2>
+        <p id="preview-description"></p>
+      </div>
+      <button id="close" type="button" class="secondary preview-icon-button" aria-label="Close" title="Close">×</button>
+    </div>
+
+    <div id="skill-workspace" class="skill-workspace">
+      <section id="file-browser" aria-labelledby="preview-files-title" hidden>
+        <h3 id="preview-files-title">Files <span id="preview-file-count"></span></h3>
+        <input id="file-search" type="search" placeholder="Find a file…" aria-label="Find a file">
+        <div id="skill-files"></div>
+      </section>
+      <section class="file-editor" aria-label="File editor">
+        <div class="preview-editor-toolbar">
+          <label id="file-label" for="text">SKILL.md</label>
+          <span id="preview-file-language"></span>
+          <button id="preview-ai" type="button" class="secondary" hidden>✳ Edit with AI</button>
+          <button id="preview-expand" type="button" class="secondary preview-icon-button" aria-label="Expand editor" aria-pressed="false" title="Expand editor">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg>
+          </button>
+        </div>
+        <div class="preview-code">
+          <pre id="preview-line-numbers" aria-hidden="true">1</pre>
+          <textarea id="text" rows="17" wrap="off" spellcheck="false"></textarea>
+          <img id="file-image" hidden alt="Skill asset preview">
+        </div>
+        <p id="file-message" role="status"></p>
+      </section>
+      <section class="skill-preview-details" aria-label="Skill details">
+        <label id="name-label">Skill name<input id="slug" required pattern="[a-z0-9][a-z0-9-]{0,79}" placeholder="my-skill"></label>
+        <div id="preview-name" hidden><p class="preview-field-label">Skill name</p><p id="preview-skill-name" class="preview-value"></p></div>
+        <label id="category-label">Category<select id="category"><option value="Uncategorized">Uncategorized</option></select></label>
+        <div id="preview-about" hidden>
+          <h3>About this skill</h3>
+          <dl><dt>Location</dt><dd id="preview-location"></dd><dt>Files</dt><dd id="preview-total-files"></dd></dl>
+        </div>
+      </section>
+    </div>
+
+    <div class="skill-preview-footer">
+      <div id="actions"></div>
+      <section id="preview-install" aria-labelledby="preview-install-title" hidden>
+        <h3 id="preview-install-title">Install to</h3>
+        <div id="preview-targets"></div>
+      </section>
+    </div>
+  </form>
+</dialog>
 <dialog id="assign-category-dialog"><div class="dialog-head"><h2>Change category</h2><button type="button" id="assign-category-close" class="secondary">Close</button></div><p id="assign-skill-name"></p><form id="assign-category-form"><label>Category<select id="assign-category-value" required><option value="Uncategorized">Uncategorized</option></select></label><div class="studio-controls"><button class="primary" type="submit">Save category</button></div><p id="assign-category-message" role="status"></p></form></dialog>
 <dialog id="category-dialog"><div class="dialog-head"><div><h2>Manage categories</h2><p>Create, rename or delete categories. Skills from deleted categories move to Uncategorized.</p></div><button type="button" id="close-categories" class="secondary">Close</button></div><form id="new-category-form"><label for="new-category">New category</label><div class="category-edit-row"><input id="new-category" maxlength="48" required placeholder="e.g. Engineering"><button class="primary" type="submit">Add category</button></div></form><div id="category-list"></div><p id="category-message" role="status"></p></dialog>
 <dialog id="github-dialog"><div class="dialog-head"><div><h2>Import from GitHub</h2><p>Explore a sample GitHub-style import. The local app supports real repositories.</p></div><button type="button" id="close-github" class="secondary">Close</button></div><form id="github-form"><label for="github-url">GitHub skill URL</label><div class="category-edit-row"><input id="github-url" type="url" required placeholder="https://github.com/example/skills/tree/main/skills/api-review"><button class="primary" type="submit">Preview</button></div></form><div id="github-preview"></div><p id="github-message" role="status"></p></dialog>
